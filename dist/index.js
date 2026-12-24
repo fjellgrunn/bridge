@@ -154,6 +154,7 @@ export async function advance(input, store, prior = null, limit = 100) {
 /** Restore the base only if the entire namespace remains at the exact owned revision. */
 export async function rollback(input, store, prior) {
     const p = validated(input);
+    check(prior != null, "PROGRESS");
     const state = await resume(p, store, prior);
     return state.count === 0
         ? structuredClone(p.base)

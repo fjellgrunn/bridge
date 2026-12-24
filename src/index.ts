@@ -230,6 +230,7 @@ export async function rollback(
   prior: Progress,
 ): Promise<Head> {
   const p = validated(input);
+  check(prior != null, "PROGRESS");
   const state = await resume(p, store, prior);
   return state.count === 0
     ? structuredClone(p.base)

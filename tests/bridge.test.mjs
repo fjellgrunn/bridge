@@ -155,3 +155,28 @@ test("cyclic references never produce a broken checkpoint", async () => {
   a.equal(s.read().items.length, 0);
   a.ok((await advance(p, s, null, 2)).complete);
 });
+
+test("rollback requires the receipt even with an untouched target", async () => {
+  const s = new MemoryStore("a");
+  const p = plan(d, rows, s.read());
+  await a.rejects(rollback(p, s, null), /PROGRESS/);
+  a.deepEqual(s.read(), p.base);
+});
+test("two writers cannot both advance the same receipt", async () => {
+  const s = new MemoryStore("a");
+  const p = plan(d, rows, s.read());
+  const receipt = await advance(p, s, null, 1);
+  const run = () => advance(p, s, receipt, 1);
+  const results = await Promise.allSettled([run(), run()]);
+  a.equal(results.filter((r) => r.status === "fulfilled").length, 1);
+  a.equal(
+    results.filter((r) => r.status === "rejected" && r.reason.code === "STALE")
+      .length,
+    1,
+  );
+  a.equal(s.read().items.length, 2);
+  const winner = results.find((r) => r.status === "fulfilled").value;
+  const end = await advance(p, s, winner, rows.length);
+  a.ok(verify(p, s.read()).ok);
+  a.equal(end.complete, true);
+});
