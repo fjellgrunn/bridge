@@ -1,4 +1,10 @@
+[![Fjell Item Bridge · TypeScript. Plan and verify data transfers.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/bridge.jpg)](https://getfjell.com/item-bridge.html?language=typescript)
+
+[Field guide](https://getfjell.com/item-bridge.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-item-bridge) · [Connections](https://getfjell.com/architecture.html?language=typescript#part-bridge) · [Playbook](https://github.com/fjellgrunn/bridge/blob/d8b6d8161f5ac32e226963d7f018bf12caddc0c3/docs/playbooks.md) · [For agents](https://getfjell.com/agents.html)
+
 # Fjell Bridge · TypeScript
+
+> Plan a transfer between stores. Interrupt it after the first batch, resume, and compare complete records in both directions.
 
 Move a closed set of Items between scoped stores. Preview exact inserts, keep
 matching records, stop on conflicting content, resume from a verified receipt,
