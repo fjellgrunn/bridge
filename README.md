@@ -1,14 +1,24 @@
-[![Fjell Item Bridge · TypeScript. Plan and verify data transfers.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/bridge.jpg)](https://getfjell.com/item-bridge.html?language=typescript)
+# @fjell/bridge · TypeScript
 
-[Field guide](https://getfjell.com/item-bridge.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-item-bridge) · [Connections](https://getfjell.com/architecture.html?language=typescript#part-bridge) · [Playbook](https://github.com/fjellgrunn/bridge/blob/d8b6d8161f5ac32e226963d7f018bf12caddc0c3/docs/playbooks.md) · [For agents](https://getfjell.com/agents.html)
+Plans a copy between compatible stores, advances it in batches and verifies the destination. Persist a checkpoint to resume or roll back the copy.
 
-# Fjell Bridge · TypeScript
+[Source release 0.1.0](https://github.com/fjellgrunn/bridge/tree/d8b6d8161f5ac32e226963d7f018bf12caddc0c3) · [Tests](tests) · [Integration checks](docs/playbooks.md)
 
-> Plan a transfer between stores. Interrupt it after the first batch, resume, and compare complete records in both directions.
+## Resume a transfer
 
-Move a closed set of Items between scoped stores. Preview exact inserts, keep
-matching records, stop on conflicting content, resume from a verified receipt,
-and roll back only if no one else has changed the destination.
+Copy a bounded batch, save the checkpoint and retry from that point. Compare complete keys and values at the destination. Only undo writes that still match what the transfer wrote. Check application query results separately from record equality.
+
+**Public API** · `plan`, `advance`, `verify`, `rollback`, `pack`, `unpack`
+
+## Install in an application
+
+Use Node.js 22.14+ or 24 with npm. Install this source archive in your application and commit the lockfile.
+
+```sh
+npm install --save-exact @fjell/bridge@https://codeload.github.com/fjellgrunn/bridge/tar.gz/d8b6d8161f5ac32e226963d7f018bf12caddc0c3
+```
+
+[API reference](https://getfjell.com/item-bridge.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-item-bridge) · [Dependencies](https://getfjell.com/architecture.html?language=typescript#part-bridge)
 
 **Source release 0.1.0** · [Specification](https://github.com/fjellgrunn/specification) · [Conformance](https://github.com/fjellgrunn/conformance) · [Playbook](docs/playbooks.md) · [Agent guide](AGENTS.md) · [Rust](https://github.com/fjellgrunn/rust-bridge) · [Python](https://github.com/fjellgrunn/python-bridge)
 
@@ -35,7 +45,7 @@ try {
 The optional Node subpath uses `node:sqlite`, experimental in some Node 22
 versions. The main module has no Node-only imports. [Run the example](examples/demo.mjs).
 
-## A transfer has two independent checks
+## Verify stored data and query results
 
 1. Read a single consistent, authorized source snapshot. Validate `domain` and
    the full owner and reference graph. `pack` nests Items by immediate owner.
@@ -86,7 +96,5 @@ stable iteration, while keys determine equality. See the [three-process
 relay](https://github.com/fjellgrunn/conformance/blob/main/relay.py).
 The resume programs take a trusted local journal on stdin and a disposable
 SQLite path. They never contact a production service.
-
-
 
 The synthetic Cup and Ledger records are adapted from [example-team](https://github.com/fjellgrunn/example-team/tree/785acd728d555d5a5e91841f5bb22b3ba64e72cc/fixtures) under Apache-2.0.
